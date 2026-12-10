@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="id" data-type="service" data-radius="soft" data-buttons="solid" data-motion="quiet">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="page-type" content="service">
+  <meta name="site-kind" content="other">
+  <meta name="theme-color" content="#0f766e">
+  <title>Pendaftaran Donor Darah - UPD RSUP Dr. Mohammad Hoesin Palembang</title>
+  <link rel="icon" type="image/png" href="img/logo-favico.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..700&display=swap" rel="stylesheet">
+  <script>document.documentElement.classList.add('m-enter');</script>
+  <link rel="stylesheet" href="assets/system.css">
+  <link rel="stylesheet" href="assets/motion/motion.css">
+  <style>
+  :root {
+    --p-bg: #f7fbf9; --p-surface: #ffffff; --p-ink: #0f1e1d; --p-muted: #475e5b;
+    --p-accent: #0f766e; --p-accent-ink: #f7fbf9; --p-action: #0f766e; --p-action-ink: #f7fbf9;
+    --p-inv-bg: #0f1e1d; --p-inv-surface: #1c2b2a; --p-inv-ink: #f7fbf9; --p-inv-muted: #969f9d;
+    --p-inv-accent: #0f766e; --p-inv-accent-ink: #f7fbf9; --p-inv-action: #0f766e; --p-inv-action-ink: #f7fbf9;
+    --font-display: "Figtree", system-ui, sans-serif;
+    --font-text: "Figtree", system-ui, sans-serif;
+    --display-weight: 600;
+    --display-tracking: -0.025em;
+    --display-tracking-xl: -0.035em;
+  }
+  </style>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell-wrap topbar__inner">
+      <a class="skip-link" href="#main-form">Langsung ke formulir</a>
+      <a class="brand" href="#main-form" aria-label="Unit Pelayanan Darah RSUP Dr. Mohammad Hoesin Palembang">
+        <img
+          src="img/new-logo-rsmh.png"
+          alt="Kemenkes RS Mohammad Hoesin"
+          class="brand__logo"
+          width="172"
+          height="36"
+        >
+        <span class="brand__unit">Unit Pelayanan Darah</span>
+      </a>
+      <p class="topbar__meta">Layanan Pendaftaran Mandiri</p>
+    </div>
+  </header>
+
+  <main id="main-form" class="page-main">
+    <div class="shell-wrap split-layout" data-enter>
+      <!-- KOLOM KIRI: KONTEKS, FOTO KLINIS, DAN PROGRES TAHAPAN -->
+      <aside class="split-rail">
+        <div class="rail-head">
+          <h1>Pendaftaran Donor Darah. <span class="muted">Ambil nomor antrean sebelum ke loket.</span></h1>
+        </div>
+
+        <nav class="rail-steps" aria-label="Tahapan pendaftaran">
+          <ol class="stepper-list">
+            <li class="wizard-step is-active" data-step="1">
+              <span class="step-num">1</span>
+              <span class="step-label">Identitas</span>
+            </li>
+            <li class="wizard-step" data-step="2">
+              <span class="step-num">2</span>
+              <span class="step-label">Jenis Donor</span>
+            </li>
+            <li class="wizard-step" data-step="3">
+              <span class="step-num">3</span>
+              <span class="step-label">Kuesioner</span>
+            </li>
+            <li class="wizard-step" data-step="4">
+              <span class="step-num">4</span>
+              <span class="step-label">Antrean</span>
+            </li>
+          </ol>
+        </nav>
+
+        <div class="rail-photo">
+          <img
+            src="img/donor-care.jpg"
+            alt="Pemeriksaan kesehatan calon pendonor oleh petugas medis UPD RSMH"
+            width="1200"
+            height="900"
+          >
+        </div>
+      </aside>
+
+      <!-- KOLOM KANAN: FORMULIR PENDAFTARAN LANGSUNG -->
+      <section class="wizard-card" aria-label="Formulir Pendaftaran Donor">
+        <div id="wizard-alert" class="alert-box" role="alert" aria-live="polite" hidden></div>
+
+        <!-- LANGKAH 1: CEK NIK / DAFTAR PENDONOR BARU -->
+        <div class="wizard-panel is-active" data-step="1">
+          <div class="panel-head">
+            <h2>Cek Data Pendonor</h2>
+            <p>Masukkan NIK dan tanggal lahir Anda untuk memeriksa riwayat pendaftaran di UPD.</p>
+          </div>
+
+          <form id="form-cek" class="form-grid" novalidate>
+            <div class="field">
+              <label for="cek-nik">NIK (16 digit) <span class="req">*</span></label>
+              <input
+                type="text"
+                id="cek-nik"
+                name="nik"
+                inputmode="numeric"
+                maxlength="16"
+                placeholder="Masukkan 16 digit NIK Anda"
+                autocomplete="off"
+                required
+              >
+            </div>
+            <div class="field">
+              <label for="cek-tgl-lahir">Tanggal Lahir <span class="req">*</span></label>
+              <input
+                type="date"
+                id="cek-tgl-lahir"
+                name="tgl_lahir"
+                required
+              >
+            </div>
+            <div class="field field--full form-actions">
+              <button type="submit" id="btn-cek-donor" class="btn btn--primary">
+                Periksa Data Pendonor
+              </button>
+            </div>
+          </form>
+
+          <!-- FORM REGISTER PENDONOR BARU -->
+          <div id="panel-register-baru" class="sub-panel" hidden>
+            <div class="sub-panel__head">
+              <h3>Lengkapi Data Pendonor Baru</h3>
+              <p>NIK belum terdaftar di sistem. Lengkapi biodata berikut untuk membuat profil pendonor.</p>
+            </div>
+
+            <form id="form-register" class="form-grid" novalidate>
+              <div class="field">
+                <label for="reg-nik">NIK <span class="req">*</span></label>
+                <input type="text" id="reg-nik" name="nik" maxlength="16" inputmode="numeric" placeholder="Masukkan 16 digit NIK Anda" required>
+              </div>
+              <div class="field">
+                <label for="reg-nama">Nama Lengkap (sesuai KTP) <span class="req">*</span></label>
+                <input type="text" id="reg-nama" name="nama" placeholder="Nama lengkap" required>
+              </div>
+              <div class="field">
+                <label for="reg-jns-kelamin">Jenis Kelamin <span class="req">*</span></label>
+                <select id="reg-jns-kelamin" name="jns_kelamin" required>
+                  <option value="">Pilih jenis kelamin</option>
+                  <option value="L">Laki-laki</option>
+                  <option value="P">Perempuan</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="reg-goldar">Golongan Darah</label>
+                <select id="reg-goldar" name="golongan_darah">
+                  <option value="">Belum diketahui</option>
+                  <option value="A">A</option>
+                  <option value="B">B</option>
+                  <option value="AB">AB</option>
+                  <option value="O">O</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="reg-tmp-lahir">Tempat Lahir <span class="req">*</span></label>
+                <input type="text" id="reg-tmp-lahir" name="tmp_lahir" placeholder="Kota / Kabupaten" required>
+              </div>
+              <div class="field">
+                <label for="reg-tgl-lahir">Tanggal Lahir <span class="req">*</span></label>
+                <input type="date" id="reg-tgl-lahir" name="tgl_lahir" required>
+              </div>
+              <div class="field">
+                <label for="reg-pekerjaan">Pekerjaan</label>
+                <input type="text" id="reg-pekerjaan" name="pekerjaan" placeholder="Contoh: Karyawan / Mahasiswa / PNS">
+              </div>
+              <div class="field">
+                <label for="reg-no-telp">Nomor HP / WhatsApp <span class="req">*</span></label>
+                <input type="tel" id="reg-no-telp" name="no_telp" placeholder="Nomor aktif WhatsApp" required>
+              </div>
+              <div class="field field--full">
+                <label for="reg-email">Email (opsional)</label>
+                <input type="email" id="reg-email" name="email" placeholder="nama@email.com">
+              </div>
+              <div class="field field--full">
+                <label for="reg-alamat">Alamat Domisili <span class="req">*</span></label>
+                <textarea id="reg-alamat" name="alamat" rows="2" placeholder="Nama jalan, nomor rumah, atau patokan" required></textarea>
+              </div>
+              <div class="field">
+                <label for="reg-prov">Provinsi</label>
+                <select id="reg-prov" name="prov_kd">
+                  <option value="">Memuat provinsi...</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="reg-kota">Kota / Kabupaten</label>
+                <select id="reg-kota" name="kota_kd" disabled>
+                  <option value="">Pilih provinsi dahulu</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="reg-kec">Kecamatan</label>
+                <select id="reg-kec" name="kecamatan_kd" disabled>
+                  <option value="">Pilih kota dahulu</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="reg-desa">Kelurahan / Desa</label>
+                <select id="reg-desa" name="desa_kd" disabled>
+                  <option value="">Pilih kecamatan dahulu</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="reg-rt">RT</label>
+                <input type="text" id="reg-rt" name="rt" maxlength="5" inputmode="numeric" placeholder="001">
+              </div>
+              <div class="field">
+                <label for="reg-rw">RW</label>
+                <input type="text" id="reg-rw" name="rw" maxlength="5" inputmode="numeric" placeholder="001">
+              </div>
+              <div class="field field--full form-actions">
+                <button type="submit" id="btn-register-baru" class="btn btn--primary">
+                  Simpan Data &amp; Lanjutkan
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- LANGKAH 2: JENIS & KEGIATAN DONOR -->
+        <div class="wizard-panel" data-step="2" hidden>
+          <div class="panel-head">
+            <h2>Pilih Jenis &amp; Kegiatan Donor</h2>
+            <p>Konfirmasi profil pendonor dan pilih jenis donor yang akan dilakukan hari ini.</p>
+          </div>
+
+          <div id="donor-summary" class="summary-banner"></div>
+
+          <form id="form-draft" class="form-stack" novalidate>
+            <fieldset class="choice-fieldset">
+              <legend>Jenis Donor <span class="req">*</span></legend>
+              <div class="choice-grid">
+                <label class="choice-card is-selected">
+                  <input type="radio" name="jenis_donor" value="SUKARELA" checked>
+                  <span class="choice-card__title">Donor Sukarela</span>
+                  <span class="choice-card__desc">Menyumbangkan darah secara sukarela untuk persediaan umum UPD.</span>
+                </label>
+                <label class="choice-card">
+                  <input type="radio" name="jenis_donor" value="PENGGANTI">
+                  <span class="choice-card__title">Donor Pengganti</span>
+                  <span class="choice-card__desc">Donor untuk pasien tertentu. Nama pasien dipilih petugas saat Anda tiba di loket.</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="field">
+              <label for="jenis-kegiatan">Jenis Kegiatan Donor <span class="req">*</span></label>
+              <select id="jenis-kegiatan" name="jenis_kegiatan_donor" required>
+                <option value="">Memuat kegiatan...</option>
+              </select>
+            </div>
+
+            <div class="form-actions form-actions--split">
+              <button type="button" id="btn-back-1" class="btn btn--secondary">Kembali</button>
+              <button type="submit" id="btn-buat-draft" class="btn btn--primary">Lanjut ke Kuesioner</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- LANGKAH 3: KUESIONER & TANDA TANGAN DIGITAL -->
+        <div class="wizard-panel" data-step="3" hidden>
+          <div class="panel-head">
+            <h2>Kuesioner Skrining &amp; Persetujuan</h2>
+            <p>Jawab seluruh pertanyaan dengan jujur sesuai kondisi kesehatan Anda saat ini.</p>
+          </div>
+
+          <form id="form-kuesioner" class="form-stack" novalidate>
+            <div id="kuesioner-list" class="kuesioner-list">
+              <div class="empty-state">Memuat daftar pertanyaan...</div>
+            </div>
+
+            <div class="consent-box">
+              <h3>Pernyataan Persetujuan (Yth. UPD RS Mohammad Hoesin Palembang)</h3>
+              <ul class="consent-list">
+                <li>Saya telah mendapatkan dan membaca semua informasi yang diberikan serta menjawab pertanyaan dengan jujur.</li>
+                <li>Saya mengerti dan bersedia menyumbangkan darah dengan volume sesuai standar yang berlaku dan setuju diambil contoh darahnya untuk keperluan pemeriksaan laboratorium berupa uji golongan darah, HIV, Hepatitis C, Sifilis dan infeksi lainnya yang diperlukan untuk kepentingan penelitian. Bila ternyata hasil pemeriksaan laboratorium perlu ditindaklanjuti, maka saya setuju untuk diberi kabar secara tertulis / WhatsApp.</li>
+                <li>Jika komponen plasma tidak terpakai untuk transfusi, saya setuju dapat dijadikan produk plasma untuk pengobatan.</li>
+                <li>Jika darah yang didonorkan belum digunakan dalam waktu <strong>2 x 24 jam (2 hari)</strong> setelah tanggal donor, maka darah akan menjadi stok UPD, dan UPD dapat memberikan ke pasien RS Mohammad Hoesin lainnya yang membutuhkan transfusi darah.</li>
+              </ul>
+              <label class="consent-check">
+                <input type="checkbox" id="consent-check" required>
+                <span>Saya telah membaca dan menyetujui pernyataan di atas.</span>
+              </label>
+            </div>
+
+            <div class="sig-box">
+              <div class="sig-box__head">
+                <label for="sig-canvas">Tanda Tangan Pendonor <span class="req">*</span></label>
+                <button type="button" id="btn-clear-sig" class="btn btn--ghost btn--sm">Hapus Tanda Tangan</button>
+              </div>
+              <div class="sig-canvas-wrap">
+                <canvas id="sig-canvas" width="560" height="190" aria-label="Area tanda tangan pendonor"></canvas>
+              </div>
+              <p class="sig-hint">Gunakan jari atau mouse untuk menandatangani kotak di atas.</p>
+            </div>
+
+            <div class="form-actions form-actions--split">
+              <button type="button" id="btn-back-2" class="btn btn--secondary">Kembali</button>
+              <button type="submit" id="btn-submit-kuesioner" class="btn btn--primary">Kirim &amp; Ambil Nomor Antrean</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- LANGKAH 4: NOMOR ANTREAN -->
+        <div class="wizard-panel" data-step="4" hidden>
+          <div class="ticket-card">
+            <p class="ticket-card__kicker">Pendaftaran Selesai</p>
+            <p class="ticket-card__label">Nomor Antrean Anda</p>
+            <div id="ticket-no" class="ticket-card__number">-</div>
+
+            <dl class="ticket-meta">
+              <div class="ticket-meta__row">
+                <dt>Nama Pendonor</dt>
+                <dd id="ticket-nama">-</dd>
+              </div>
+              <div class="ticket-meta__row">
+                <dt>ID Registrasi</dt>
+                <dd id="ticket-reg">-</dd>
+              </div>
+              <div class="ticket-meta__row">
+                <dt>Jenis Donor</dt>
+                <dd id="ticket-jenis">-</dd>
+              </div>
+              <div class="ticket-meta__row">
+                <dt>Status</dt>
+                <dd id="ticket-status">-</dd>
+              </div>
+            </dl>
+
+            <p class="ticket-card__note">
+              Tunjukkan nomor antrean ini kepada petugas loket UPD RSUP Dr. Mohammad Hoesin Palembang untuk melanjutkan pemeriksaan tanda vital, Hb, dan verifikasi data.
+            </p>
+
+            <div class="ticket-actions">
+              <button type="button" id="btn-reset-wizard" class="btn btn--secondary">Daftarkan Pendonor Lain</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell-wrap site-footer__inner">
+      <p>Unit Pelayanan Darah · RSUP Dr. Mohammad Hoesin Palembang</p>
+      <p>Jl. Jend. Sudirman, Palembang</p>
+    </div>
+  </footer>
+
+  <script src="assets/system.js"></script>
+  <script src="assets/motion/motion.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
