@@ -442,8 +442,8 @@ function initSignatureCanvas() {
 
   const ctx = canvas.getContext('2d');
   const ratio = window.devicePixelRatio || 1;
-  const w = canvas.offsetWidth || 440;
-  const h = canvas.offsetHeight || 200;
+  const w = canvas.offsetWidth || 300;
+  const h = canvas.offsetHeight || 300;
   canvas.width = w * ratio;
   canvas.height = h * ratio;
   ctx.scale(ratio, ratio);
