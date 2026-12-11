@@ -441,12 +441,8 @@ function initSignatureCanvas() {
   sigInit = true;
 
   const ctx = canvas.getContext('2d');
-  const ratio = window.devicePixelRatio || 1;
-  const w = canvas.offsetWidth || 300;
-  const h = canvas.offsetHeight || 300;
-  canvas.width = w * ratio;
-  canvas.height = h * ratio;
-  ctx.scale(ratio, ratio);
+  canvas.width = 300;
+  canvas.height = 300;
   ctx.strokeStyle = '#111111';
   ctx.lineWidth = 2.2;
   ctx.lineCap = 'round';
@@ -456,7 +452,10 @@ function initSignatureCanvas() {
   const pos = (e) => {
     const r = canvas.getBoundingClientRect();
     const src = e.touches ? e.touches[0] : e;
-    return { x: src.clientX - r.left, y: src.clientY - r.top };
+    return {
+      x: (src.clientX - r.left) * (canvas.width / r.width),
+      y: (src.clientY - r.top) * (canvas.height / r.height)
+    };
   };
 
   const start = (e) => {
