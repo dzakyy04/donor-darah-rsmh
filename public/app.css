@@ -432,6 +432,7 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   min-height: 46px;
   padding: 11px 24px;
   border-radius: var(--radius-control);
@@ -455,6 +456,27 @@ body {
 .btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+.btn.is-loading {
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.btn-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: btn-spin 0.65s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes btn-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .btn--primary {
@@ -758,6 +780,7 @@ body {
   width: 100%;
   max-width: 300px;
   aspect-ratio: 1 / 1;
+  margin: 0 auto;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-control);
   background: #ffffff;
@@ -776,6 +799,7 @@ body {
   margin: 0;
   font-size: 13px;
   color: var(--ink-muted);
+  text-align: center;
 }
 
 /* Ticket */

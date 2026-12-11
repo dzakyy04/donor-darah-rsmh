@@ -39,6 +39,23 @@ async function api(path, options = {}) {
   return normalizeKeys(json.data);
 }
 
+function setButtonLoading(btn, isLoading, loadingText = 'Memproses...') {
+  if (!btn) return;
+  if (isLoading) {
+    if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+    btn.disabled = true;
+    btn.classList.add('is-loading');
+    btn.innerHTML = `<span class="btn-spinner" aria-hidden="true"></span><span>${loadingText}</span>`;
+  } else {
+    btn.disabled = false;
+    btn.classList.remove('is-loading');
+    if (btn.dataset.origHtml) {
+      btn.innerHTML = btn.dataset.origHtml;
+      delete btn.dataset.origHtml;
+    }
+  }
+}
+
 function showAlert(msg, type = 'error') {
   const el = $('#wizard-alert');
   if (!msg) {
@@ -183,7 +200,8 @@ $('#form-cek').addEventListener('submit', async (e) => {
   }
 
   const btn = $('#btn-cek-donor');
-  btn.disabled = true;
+  if (btn.disabled) return;
+  setButtonLoading(btn, true, 'Memeriksa...');
   try {
     const data = await api('/donor/cek', {
       method: 'POST',
@@ -212,7 +230,7 @@ $('#form-cek').addEventListener('submit', async (e) => {
   } catch (err) {
     showAlert(err.message);
   } finally {
-    btn.disabled = false;
+    setButtonLoading(btn, false);
   }
 });
 
@@ -240,7 +258,8 @@ $('#form-register').addEventListener('submit', async (e) => {
   };
 
   const btn = $('#btn-register-baru');
-  btn.disabled = true;
+  if (btn.disabled) return;
+  setButtonLoading(btn, true, 'Menyimpan...');
   try {
     const data = await api('/donor/register', {
       method: 'POST',
@@ -257,7 +276,7 @@ $('#form-register').addEventListener('submit', async (e) => {
   } catch (err) {
     showAlert(err.message);
   } finally {
-    btn.disabled = false;
+    setButtonLoading(btn, false);
   }
 });
 
@@ -327,7 +346,8 @@ $('#form-draft').addEventListener('submit', async (e) => {
     return showAlert(intervalErr);
   }
   const btn = $('#btn-buat-draft');
-  btn.disabled = true;
+  if (btn.disabled) return;
+  setButtonLoading(btn, true, 'Memuat kuesioner...');
   try {
     const data = await api('/antrean/draft', {
       method: 'POST',
@@ -350,7 +370,7 @@ $('#form-draft').addEventListener('submit', async (e) => {
   } catch (err) {
     showAlert(err.message);
   } finally {
-    btn.disabled = false;
+    setButtonLoading(btn, false);
   }
 });
 
@@ -527,7 +547,8 @@ $('#form-kuesioner').addEventListener('submit', async (e) => {
   }));
 
   const btn = $('#btn-submit-kuesioner');
-  btn.disabled = true;
+  if (btn.disabled) return;
+  setButtonLoading(btn, true, 'Menyimpan jawaban...');
   try {
     const data = await api(`/antrean/${state.regPendonorId || 0}/kuesioner`, {
       method: 'POST',
@@ -550,7 +571,7 @@ $('#form-kuesioner').addEventListener('submit', async (e) => {
   } catch (err) {
     showAlert(err.message);
   } finally {
-    btn.disabled = false;
+    setButtonLoading(btn, false);
   }
 });
 
