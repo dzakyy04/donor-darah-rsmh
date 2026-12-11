@@ -853,6 +853,8 @@ body {
 .site-footer__inner {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  text-align: center;
   gap: 4px;
   font-size: 13px;
   color: var(--ink-muted);
@@ -864,6 +866,13 @@ body {
 
 /* Tablet (>= 640px) */
 @media (min-width: 640px) {
+  .site-footer__inner {
+    flex-direction: row;
+    justify-content: space-between;
+    text-align: left;
+    gap: 16px;
+  }
+
   .brand__logo {
     height: 36px;
   }
@@ -922,10 +931,33 @@ body {
   .split-rail {
     position: sticky;
     top: 28px;
+    gap: 16px;
+  }
+
+  .rail-head {
+    order: 1;
+  }
+
+  .rail-head h1 {
+    font-size: clamp(22px, 2.2vw, 30px);
   }
 
   .rail-head .muted {
     display: inline;
+  }
+
+  .rail-photo {
+    display: block;
+    order: 2;
+  }
+
+  .rail-photo img {
+    aspect-ratio: 4 / 3;
+    object-position: center;
+  }
+
+  .rail-steps {
+    order: 3;
   }
 
   .stepper-list {
@@ -943,17 +975,13 @@ body {
     border-bottom: 1px solid var(--border);
     border-radius: 0;
     background: transparent;
-    padding: 12px 14px;
+    padding: 10px 14px;
     font-size: 14px;
   }
 
   .wizard-step.is-active {
     background: var(--surface);
     box-shadow: inset 3px 0 0 var(--accent);
-  }
-
-  .rail-photo {
-    display: block;
   }
 
   .wizard-card {

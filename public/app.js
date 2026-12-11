@@ -5,6 +5,7 @@ const state = {
   regPendonorId: null,
   hasilKuesionerId: null,
   jenisDonor: 'SUKARELA',
+  kegiatanList: [],
   kuesioner: [],
   answers: new Map(),
   hasSignature: false,
@@ -104,6 +105,7 @@ async function initReferences() {
       api('/ref/provinsi')
     ]);
 
+    state.kegiatanList = kegiatan || [];
     const kegSelect = $('#jenis-kegiatan');
     kegSelect.innerHTML = '';
     for (const k of kegiatan || []) {
@@ -192,6 +194,10 @@ $('#form-cek').addEventListener('submit', async (e) => {
       if (data.status_banned === 'Y') {
         return showAlert(`Maaf, akun donor atas nama ${data.nama} sedang ditangguhkan. Alasan: ${data.alasan_banned || '-'}`);
       }
+      const intervalErr = checkDonorInterval(data, null);
+      if (intervalErr) {
+        return showAlert(intervalErr);
+      }
       state.donor = data;
       state.isNewDonor = false;
       renderDonorSummary();
@@ -255,6 +261,42 @@ $('#form-register').addEventListener('submit', async (e) => {
   }
 });
 
+function parseLocalDate(yyyyMmDd) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(yyyyMmDd || '').trim());
+  if (!m) return null;
+  return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+}
+
+function checkDonorInterval(donor, kodeKegiatan = null) {
+  if (!donor || !donor.tgl_terakhir_donor || !state.kegiatanList.length) return null;
+  const lastDate = parseLocalDate(donor.tgl_terakhir_donor);
+  if (!lastDate) return null;
+
+  const isMale = String(donor.jns_kelamin || '').toUpperCase() === 'L';
+  const getDays = (k) => Number(isMale ? k?.waktu_laki : k?.waktu_perempuan) || 0;
+
+  let interval = 0;
+  if (kodeKegiatan) {
+    const found = state.kegiatanList.find((k) => k.kode_kegiatan === kodeKegiatan);
+    interval = getDays(found);
+  } else {
+    const daysList = state.kegiatanList.map(getDays).filter((n) => n > 0);
+    interval = daysList.length ? Math.min(...daysList) : 0;
+  }
+  if (!interval) return null;
+
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const diffDays = Math.round((today.getTime() - lastDate.getTime()) / 86400000);
+
+  if (diffDays < interval) {
+    const nextDate = new Date(lastDate.getFullYear(), lastDate.getMonth(), lastDate.getDate() + interval);
+    const nextStr = nextDate.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+    return `Pendonor belum melewati interval waktu donor darah! Donor terakhir tgl. ${donor.tgl_terakhir_donor} (minimal jeda ${interval} hari, dapat donor kembali mulai ${nextStr}).`;
+  }
+  return null;
+}
+
 function renderDonorSummary() {
   const d = state.donor;
   $('#donor-summary').innerHTML = `
@@ -279,6 +321,11 @@ document.querySelectorAll('input[name="jenis_donor"]').forEach((radio) => {
 $('#form-draft').addEventListener('submit', async (e) => {
   e.preventDefault();
   showAlert('');
+  const jenisKegiatan = $('#jenis-kegiatan').value;
+  const intervalErr = checkDonorInterval(state.donor, jenisKegiatan);
+  if (intervalErr) {
+    return showAlert(intervalErr);
+  }
   const btn = $('#btn-buat-draft');
   btn.disabled = true;
   try {
@@ -287,7 +334,7 @@ $('#form-draft').addEventListener('submit', async (e) => {
       body: JSON.stringify({
         pendonor_id: state.donor.pendonor_id,
         jenis_donor: state.jenisDonor,
-        jenis_kegiatan_donor: $('#jenis-kegiatan').value,
+        jenis_kegiatan_donor: jenisKegiatan,
         lokasi_donor: 'DALAM_GEDUNG'
       })
     });
