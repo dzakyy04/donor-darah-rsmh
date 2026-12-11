@@ -546,9 +546,7 @@ $('#form-kuesioner').addEventListener('submit', async (e) => {
     state.ticket = data;
     $('#ticket-no').textContent = String(data.no_antrian).padStart(3, '0');
     $('#ticket-nama').textContent = state.donor.nama;
-    $('#ticket-reg').textContent = `#${data.reg_pendonor_id}`;
     $('#ticket-jenis').textContent = state.jenisDonor === 'PENGGANTI' ? 'Donor Pengganti' : 'Donor Sukarela';
-    $('#ticket-status').textContent = data.status_reg;
     setStep(4);
   } catch (err) {
     showAlert(err.message);
