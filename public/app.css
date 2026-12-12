@@ -823,10 +823,11 @@ body {
 }
 
 .ktp-upload__preview {
-  width: 100%;
-  max-width: 360px;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
+  width: auto;
+  height: auto;
+  max-width: min(100%, 360px);
+  max-height: 420px;
+  object-fit: contain;
   border-radius: var(--radius-control);
   border: 1px solid var(--border);
   background: #f3f6f6;
