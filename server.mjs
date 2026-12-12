@@ -134,9 +134,12 @@ function handleDemoApi(apiPath, method, bodyText, query) {
   if (apiPath === '/donor/cek' && method === 'POST') {
     const found = demoDonors.get(`${json.nik}|${json.tgl_lahir}`);
     if (!found) return { status: 200, data: { success: 'true', data: { found: false } } };
-    return { status: 200, data: { success: 'true', data: { found: true, ...found } } };
+    return { status: 200, data: { success: 'true', data: { found: true, has_ktp: Boolean(found.has_ktp), ...found } } };
   }
   if (apiPath === '/donor/register' && method === 'POST') {
+    if (!json.ktp_base64) {
+      return { status: 400, data: { success: 'false', message: 'Bad Request', errors: { details: 'Foto KTP wajib diunggah untuk pendonor baru' } } };
+    }
     const id = demoSeq++;
     const rec = {
       pendonor_id: id,
@@ -144,10 +147,22 @@ function handleDemoApi(apiPath, method, bodyText, query) {
       nama: json.nama,
       jns_kelamin: json.jns_kelamin,
       golongan_darah: json.golongan_darah || 'UK',
-      status_banned: 'N'
+      status_banned: 'N',
+      has_ktp: true
     };
     demoDonors.set(`${json.nik}|${json.tgl_lahir}`, rec);
     return { status: 201, data: { success: 'true', data: rec } };
+  }
+  if (apiPath === '/donor/upload-ktp' && method === 'POST') {
+    if (!json.pendonor_id || !json.ktp_base64) {
+      return { status: 400, data: { success: 'false', message: 'Bad Request', errors: { details: 'pendonor_id dan foto KTP wajib diisi' } } };
+    }
+    for (const rec of demoDonors.values()) {
+      if (Number(rec.pendonor_id) === Number(json.pendonor_id)) {
+        rec.has_ktp = true;
+      }
+    }
+    return { status: 200, data: { success: 'true', message: 'Foto KTP berhasil diunggah', data: { pendonor_id: json.pendonor_id, has_ktp: true } } };
   }
   if (apiPath === '/antrean/draft' && method === 'POST') {
     return {

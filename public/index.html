@@ -217,9 +217,39 @@
                 <label for="reg-rw">RW</label>
                 <input type="text" id="reg-rw" name="rw" maxlength="5" inputmode="numeric" placeholder="001">
               </div>
+              <div class="field field--full">
+                <label for="reg-ktp-file">Foto KTP <span class="req">*</span></label>
+                <div class="ktp-upload">
+                  <input type="file" id="reg-ktp-file" class="ktp-upload__input" accept="image/*" capture="environment">
+                  <img id="reg-ktp-preview" class="ktp-upload__preview" alt="Preview Foto KTP" hidden>
+                  <p class="field__hint">Pastikan foto KTP terang, tidak blur, dan seluruh tulisan terbaca jelas.</p>
+                </div>
+              </div>
               <div class="field field--full form-actions">
                 <button type="submit" id="btn-register-baru" class="btn btn--primary">
                   Simpan Data &amp; Lanjutkan
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div id="panel-upload-ktp" class="sub-panel" hidden>
+            <div class="sub-panel__head">
+              <h3>Lengkapi Foto KTP</h3>
+              <p id="upd-ktp-desc">Data Anda ditemukan, namun foto KTP belum tersimpan. Silakan foto KTP Anda untuk melanjutkan pendaftaran.</p>
+            </div>
+            <form id="form-upload-ktp" class="form-stack" novalidate>
+              <div class="field">
+                <label for="upd-ktp-file">Foto KTP <span class="req">*</span></label>
+                <div class="ktp-upload">
+                  <input type="file" id="upd-ktp-file" class="ktp-upload__input" accept="image/*" capture="environment">
+                  <img id="upd-ktp-preview" class="ktp-upload__preview" alt="Preview Foto KTP" hidden>
+                  <p class="field__hint">Pastikan foto KTP terang, tidak blur, dan seluruh tulisan terbaca jelas.</p>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="submit" id="btn-upload-ktp" class="btn btn--primary">
+                  Unggah KTP &amp; Lanjutkan
                 </button>
               </div>
             </form>
@@ -258,12 +288,12 @@
                 <label class="choice-card is-selected">
                   <input type="radio" name="lokasi_donor" value="DALAM_GEDUNG" checked>
                   <span class="choice-card__title">Dalam Gedung</span>
-                  <span class="choice-card__desc">Donor langsung di Unit Pelayanan Darah (UPD) RSUP Dr. Mohammad Hoesin.</span>
+                  <span class="choice-card__desc">Donor di dalam area gedung Unit Pelayanan Darah RSUP Dr. Mohammad Hoesin.</span>
                 </label>
                 <label class="choice-card">
                   <input type="radio" name="lokasi_donor" value="LUAR_GEDUNG">
                   <span class="choice-card__title">Luar Gedung</span>
-                  <span class="choice-card__desc">Donor melalui kegiatan mobile unit / lokasi di luar gedung UPD.</span>
+                  <span class="choice-card__desc">Donor di luar area gedung Unit Pelayanan Darah RSUP Dr. Mohammad Hoesin.</span>
                 </label>
               </div>
             </fieldset>

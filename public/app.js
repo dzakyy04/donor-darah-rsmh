@@ -6,6 +6,8 @@ const state = {
   hasilKuesionerId: null,
   jenisDonor: 'SUKARELA',
   lokasiDonor: 'DALAM_GEDUNG',
+  regKtp: null,
+  updKtp: null,
   kegiatanList: [],
   kuesioner: [],
   answers: new Map(),
@@ -185,11 +187,73 @@ $('#reg-kec').addEventListener('change', async (e) => {
   }
 });
 
+function compressKtpFile(file, maxWidth = 1280, quality = 0.82) {
+  return new Promise((resolve, reject) => {
+    if (!file || !file.type.startsWith('image/')) {
+      return reject(new Error('File harus berupa gambar (JPG/PNG).'));
+    }
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Gagal membaca file foto KTP.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Format gambar tidak dapat dibaca.'));
+      img.onload = () => {
+        const scale = Math.min(1, maxWidth / (img.naturalWidth || img.width || 1));
+        const w = Math.max(1, Math.round((img.naturalWidth || img.width) * scale));
+        const h = Math.max(1, Math.round((img.naturalHeight || img.height) * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+        resolve({
+          dataUrl,
+          base64: dataUrl.replace(/^data:image\/jpeg;base64,/, ''),
+          mime: 'image/jpeg'
+        });
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function bindKtpInput(inputSel, previewSel, onReady) {
+  const input = $(inputSel);
+  const preview = $(previewSel);
+  if (!input) return;
+  input.addEventListener('change', async () => {
+    const file = input.files && input.files[0];
+    if (!file) {
+      onReady(null);
+      if (preview) { preview.hidden = true; preview.removeAttribute('src'); }
+      return;
+    }
+    try {
+      const compressed = await compressKtpFile(file);
+      onReady(compressed);
+      if (preview) { preview.src = compressed.dataUrl; preview.hidden = false; }
+      showAlert('');
+    } catch (err) {
+      onReady(null);
+      input.value = '';
+      if (preview) { preview.hidden = true; preview.removeAttribute('src'); }
+      showAlert(err.message);
+    }
+  });
+}
+bindKtpInput('#reg-ktp-file', '#reg-ktp-preview', (val) => { state.regKtp = val; });
+bindKtpInput('#upd-ktp-file', '#upd-ktp-preview', (val) => { state.updKtp = val; });
+
 // Step 1: Cek NIK + Tanggal Lahir
 $('#form-cek').addEventListener('submit', async (e) => {
   e.preventDefault();
   showAlert('');
   $('#panel-register-baru').hidden = true;
+  $('#panel-upload-ktp').hidden = true;
   const nik = $('#cek-nik').value.trim();
   const tglLahir = $('#cek-tgl-lahir').value;
 
@@ -219,15 +283,62 @@ $('#form-cek').addEventListener('submit', async (e) => {
       }
       state.donor = data;
       state.isNewDonor = false;
+      const hasKtp = data.has_ktp === true || data.has_ktp === 'true';
+      if (!hasKtp) {
+        state.updKtp = null;
+        $('#upd-ktp-file').value = '';
+        $('#upd-ktp-preview').hidden = true;
+        $('#upd-ktp-desc').textContent = `Data atas nama ${data.nama} ditemukan, namun foto KTP belum tersimpan. Silakan foto KTP Anda untuk melanjutkan.`;
+        $('#panel-upload-ktp').hidden = false;
+        showAlert('Foto KTP belum tersimpan di sistem. Silakan unggah foto KTP Anda terlebih dahulu.', 'info');
+        return;
+      }
       renderDonorSummary();
       setStep(2);
     } else {
       state.isNewDonor = true;
+      state.regKtp = null;
+      $('#reg-ktp-file').value = '';
+      $('#reg-ktp-preview').hidden = true;
       $('#reg-nik').value = nik;
       $('#reg-tgl-lahir').value = tglLahir;
       $('#panel-register-baru').hidden = false;
-      showAlert('Data NIK belum ditemukan. Silakan lengkapi biodata pendonor baru di bawah ini.', 'info');
+      showAlert('Data NIK belum ditemukan. Silakan lengkapi biodata dan foto KTP pendonor baru di bawah ini.', 'info');
     }
+  } catch (err) {
+    showAlert(err.message);
+  } finally {
+    setButtonLoading(btn, false);
+  }
+});
+
+// Step 1C: Upload KTP untuk pendonor lama yang belum punya foto KTP
+$('#form-upload-ktp').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  showAlert('');
+  if (!state.donor || !state.donor.pendonor_id) {
+    return showAlert('Data pendonor belum ditemukan. Silakan cek NIK kembali.');
+  }
+  if (!state.updKtp) {
+    return showAlert('Foto KTP wajib diunggah sebelum melanjutkan.');
+  }
+
+  const btn = $('#btn-upload-ktp');
+  if (btn.disabled) return;
+  setButtonLoading(btn, true, 'Mengunggah KTP...');
+  try {
+    await api('/donor/upload-ktp', {
+      method: 'POST',
+      body: JSON.stringify({
+        pendonor_id: state.donor.pendonor_id,
+        ktp_base64: state.updKtp.base64,
+        ktp_mime: state.updKtp.mime
+      })
+    });
+    state.donor.has_ktp = true;
+    $('#panel-upload-ktp').hidden = true;
+    renderDonorSummary();
+    setStep(2);
   } catch (err) {
     showAlert(err.message);
   } finally {
@@ -239,6 +350,9 @@ $('#form-cek').addEventListener('submit', async (e) => {
 $('#form-register').addEventListener('submit', async (e) => {
   e.preventDefault();
   showAlert('');
+  if (!state.regKtp) {
+    return showAlert('Foto KTP wajib diunggah untuk pendonor baru.');
+  }
   const payload = {
     nik: $('#reg-nik').value.trim(),
     nama: $('#reg-nama').value.trim(),
@@ -255,7 +369,9 @@ $('#form-register').addEventListener('submit', async (e) => {
     kecamatan_kd: $('#reg-kec').value,
     desa_kd: $('#reg-desa').value,
     rt: $('#reg-rt').value.trim(),
-    rw: $('#reg-rw').value.trim()
+    rw: $('#reg-rw').value.trim(),
+    ktp_base64: state.regKtp.base64,
+    ktp_mime: state.regKtp.mime
   };
 
   const btn = $('#btn-register-baru');
@@ -270,7 +386,8 @@ $('#form-register').addEventListener('submit', async (e) => {
       pendonor_id: data.pendonor_id,
       nomor: data.nomor,
       nama: data.nama,
-      golongan_darah: payload.golongan_darah
+      golongan_darah: payload.golongan_darah,
+      has_ktp: true
     };
     renderDonorSummary();
     setStep(2);
@@ -588,9 +705,15 @@ $('#btn-reset-wizard').addEventListener('click', () => {
   state.regPendonorId = null;
   state.hasilKuesionerId = null;
   state.hasSignature = false;
+  state.regKtp = null;
+  state.updKtp = null;
   state.lokasiDonor = 'DALAM_GEDUNG';
   $('#form-cek').reset();
   $('#form-register').reset();
+  $('#form-upload-ktp').reset();
+  $('#reg-ktp-preview').hidden = true;
+  $('#upd-ktp-preview').hidden = true;
+  $('#panel-upload-ktp').hidden = true;
   const defLokasi = document.querySelector('input[name="lokasi_donor"][value="DALAM_GEDUNG"]');
   if (defLokasi) {
     defLokasi.checked = true;
