@@ -5,6 +5,7 @@ const state = {
   regPendonorId: null,
   hasilKuesionerId: null,
   jenisDonor: 'SUKARELA',
+  lokasiDonor: 'DALAM_GEDUNG',
   kegiatanList: [],
   kuesioner: [],
   answers: new Map(),
@@ -324,17 +325,22 @@ function renderDonorSummary() {
   `;
 }
 
-// Pilihan jenis donor radio card
-document.querySelectorAll('input[name="jenis_donor"]').forEach((radio) => {
-  radio.addEventListener('change', () => {
-    state.jenisDonor = radio.value;
-    document.querySelectorAll('.choice-card').forEach((card) => {
-      const checked = card.querySelector('input').checked;
-      card.dataset.selected = checked ? 'true' : 'false';
-      card.classList.toggle('is-selected', checked);
+// Pilihan jenis donor & lokasi donor radio card
+function bindChoiceCards(name, onChange) {
+  document.querySelectorAll(`input[name="${name}"]`).forEach((radio) => {
+    radio.addEventListener('change', () => {
+      onChange(radio.value);
+      const group = radio.closest('.choice-fieldset') || document;
+      group.querySelectorAll('.choice-card').forEach((card) => {
+        const checked = card.querySelector('input').checked;
+        card.dataset.selected = checked ? 'true' : 'false';
+        card.classList.toggle('is-selected', checked);
+      });
     });
   });
-});
+}
+bindChoiceCards('jenis_donor', (val) => { state.jenisDonor = val; });
+bindChoiceCards('lokasi_donor', (val) => { state.lokasiDonor = val; });
 
 // Step 2: Create Draft Antrean
 $('#form-draft').addEventListener('submit', async (e) => {
@@ -355,7 +361,7 @@ $('#form-draft').addEventListener('submit', async (e) => {
         pendonor_id: state.donor.pendonor_id,
         jenis_donor: state.jenisDonor,
         jenis_kegiatan_donor: jenisKegiatan,
-        lokasi_donor: 'DALAM_GEDUNG'
+        lokasi_donor: state.lokasiDonor
       })
     });
 
@@ -556,7 +562,7 @@ $('#form-kuesioner').addEventListener('submit', async (e) => {
         pendonor_id: state.donor.pendonor_id,
         jenis_donor: state.jenisDonor,
         jenis_kegiatan_donor: $('#jenis-kegiatan').value,
-        lokasi_donor: 'DALAM_GEDUNG',
+        lokasi_donor: state.lokasiDonor,
         hasil_kuesioner_id: state.hasilKuesionerId || 0,
         answers,
         ttd_base64: ttdBase64
@@ -582,8 +588,14 @@ $('#btn-reset-wizard').addEventListener('click', () => {
   state.regPendonorId = null;
   state.hasilKuesionerId = null;
   state.hasSignature = false;
+  state.lokasiDonor = 'DALAM_GEDUNG';
   $('#form-cek').reset();
   $('#form-register').reset();
+  const defLokasi = document.querySelector('input[name="lokasi_donor"][value="DALAM_GEDUNG"]');
+  if (defLokasi) {
+    defLokasi.checked = true;
+    defLokasi.dispatchEvent(new Event('change'));
+  }
   $('#panel-register-baru').hidden = true;
   setStep(1);
 });

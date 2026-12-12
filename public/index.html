@@ -252,6 +252,22 @@
               </div>
             </fieldset>
 
+            <fieldset class="choice-fieldset">
+              <legend>Lokasi Donor <span class="req">*</span></legend>
+              <div class="choice-grid">
+                <label class="choice-card is-selected">
+                  <input type="radio" name="lokasi_donor" value="DALAM_GEDUNG" checked>
+                  <span class="choice-card__title">Dalam Gedung</span>
+                  <span class="choice-card__desc">Donor langsung di Unit Pelayanan Darah (UPD) RSUP Dr. Mohammad Hoesin.</span>
+                </label>
+                <label class="choice-card">
+                  <input type="radio" name="lokasi_donor" value="LUAR_GEDUNG">
+                  <span class="choice-card__title">Luar Gedung</span>
+                  <span class="choice-card__desc">Donor melalui kegiatan mobile unit / lokasi di luar gedung UPD.</span>
+                </label>
+              </div>
+            </fieldset>
+
             <div class="field">
               <label for="jenis-kegiatan">Jenis Kegiatan Donor <span class="req">*</span></label>
               <select id="jenis-kegiatan" name="jenis_kegiatan_donor" required>
