@@ -687,7 +687,24 @@ $('#form-kuesioner').addEventListener('submit', async (e) => {
     });
 
     state.ticket = data;
-    $('#ticket-no').textContent = String(data.no_antrian).padStart(3, '0');
+    const ticketLabel = document.querySelector('.ticket-card__label');
+    const ticketNote = document.querySelector('.ticket-card__note');
+    const ticketNo = $('#ticket-no');
+    if (data.no_antrian !== null && data.no_antrian !== undefined && data.no_antrian !== '') {
+      if (ticketLabel) ticketLabel.textContent = 'Nomor Antrean Anda';
+      ticketNo.style.fontSize = '';
+      ticketNo.textContent = String(data.no_antrian).padStart(3, '0');
+      if (ticketNote) {
+        ticketNote.textContent = 'Tunjukkan nomor antrean ini kepada petugas loket UPD RSUP Dr. Mohammad Hoesin Palembang untuk melanjutkan pemeriksaan tanda vital, Hb, dan verifikasi data.';
+      }
+    } else {
+      if (ticketLabel) ticketLabel.textContent = 'Status Pendaftaran';
+      ticketNo.style.fontSize = 'clamp(1.35rem, 3vw, 1.85rem)';
+      ticketNo.textContent = 'Menunggu Verifikasi';
+      if (ticketNote) {
+        ticketNote.textContent = 'Pendaftaran dan kuesioner Anda telah kami terima. Silakan menunggu panggilan dari petugas administrasi kami untuk verifikasi data dan penerbitan nomor antrean.';
+      }
+    }
     $('#ticket-nama').textContent = state.donor.nama;
     $('#ticket-jenis').textContent = state.jenisDonor === 'PENGGANTI' ? 'Donor Pengganti' : 'Donor Sukarela';
     setStep(4);
