@@ -277,7 +277,7 @@ $('#form-cek').addEventListener('submit', async (e) => {
       if (data.status_banned === 'Y') {
         return showAlert(`Maaf, akun donor atas nama ${data.nama} sedang ditangguhkan. Alasan: ${data.alasan_banned || '-'}`);
       }
-      const intervalErr = checkDonorInterval(data, null);
+      const intervalErr = checkDonorInterval(data);
       if (intervalErr) {
         return showAlert(intervalErr);
       }
@@ -404,7 +404,7 @@ function parseLocalDate(yyyyMmDd) {
   return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
 }
 
-function checkDonorInterval(donor, kodeKegiatan = null) {
+function checkDonorInterval(donor) {
   if (!donor || !donor.tgl_terakhir_donor || !state.kegiatanList.length) return null;
   const lastDate = parseLocalDate(donor.tgl_terakhir_donor);
   if (!lastDate) return null;
@@ -412,11 +412,13 @@ function checkDonorInterval(donor, kodeKegiatan = null) {
   const isMale = String(donor.jns_kelamin || '').toUpperCase() === 'L';
   const getDays = (k) => Number(isMale ? k?.waktu_laki : k?.waktu_perempuan) || 0;
 
+  const kodeKegiatan = donor.jenis_kegiatan_terakhir || null;
   let interval = 0;
   if (kodeKegiatan) {
     const found = state.kegiatanList.find((k) => k.kode_kegiatan === kodeKegiatan);
     interval = getDays(found);
-  } else {
+  }
+  if (!interval) {
     const daysList = state.kegiatanList.map(getDays).filter((n) => n > 0);
     interval = daysList.length ? Math.min(...daysList) : 0;
   }
@@ -464,7 +466,7 @@ $('#form-draft').addEventListener('submit', async (e) => {
   e.preventDefault();
   showAlert('');
   const jenisKegiatan = $('#jenis-kegiatan').value;
-  const intervalErr = checkDonorInterval(state.donor, jenisKegiatan);
+  const intervalErr = checkDonorInterval(state.donor);
   if (intervalErr) {
     return showAlert(intervalErr);
   }
